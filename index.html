@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Le Kiosque — Belgique & France</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--text:#172033;--muted:#667085;--line:#e4e8ef;--accent:#2459a6;--soft:#eaf1fb;--shadow:0 8px 26px #14213b0b}
+[data-theme="dark"]{--bg:#101722;--panel:#182333;--text:#edf2fa;--muted:#a6b2c3;--line:#2b394d;--accent:#8db8ff;--soft:#233752;--shadow:0 8px 26px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#101827;color:#fff;padding:22px max(20px,calc((100vw - 1420px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:clamp(25px,4vw,36px);font-weight:850;letter-spacing:-1.5px}.brand span{color:#8db8ff}
+.sub{color:#b9c5d6;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:10px;font:inherit;cursor:pointer}
+header button{background:#202d40;border-color:#34445c;color:#fff}
+button:hover{filter:brightness(.96)}button.primary{background:var(--accent);border-color:var(--accent);color:white}
+main{max-width:1420px;margin:22px auto;padding:0 20px}
+.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;grid-template-columns: minmax(200px,1.7fr) repeat(3,minmax(130px,1fr)) auto;gap:9px;margin-bottom:16px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;min-width:0}
+.status{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin:12px 2px 18px;flex-wrap:wrap}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.country{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+.country-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.country-head h2{margin:0;font-size:18px;letter-spacing:.3px}.flag{font-size:22px;margin-right:8px}
+.count{font-size:12px;color:var(--muted);background:var(--bg);padding:4px 8px;border-radius:20px}
+.feed{padding:0 16px}.article{padding:15px 2px;border-bottom:1px solid var(--line)}.article:last-child{border-bottom:0}
+.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.45px}
+.source{font-weight:800;color:var(--accent)}.topic{background:var(--soft);color:var(--accent);padding:2px 7px;border-radius:20px}
+.article h3{font-size:16px;line-height:1.35;margin:7px 0 6px;font-weight:750}.article h3 a{color:var(--text);text-decoration:none}.article h3 a:hover{color:var(--accent)}
+.summary{color:var(--muted);font-size:13px;margin:0 0 9px}.article-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.article-foot a{font-size:12px;color:var(--accent);text-decoration:none;font-weight:700}
+.star{border:0;background:transparent;padding:3px 6px;font-size:20px;color:var(--muted)}.star.active{color:#e6a400}
+.empty{padding:28px 18px;color:var(--muted);text-align:center}.error{color:#c15b38}
+footer{max-width:1420px;margin:22px auto 40px;padding:0 20px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.columns{grid-template-columns:1fr}}
+@media(max-width:480px){main{padding:0 12px}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}.country-head{padding:14px}.feed{padding:0 13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><div class="brand">LE <span>KIOSQUE</span></div><div class="sub">Belgique · France · L'essentiel de l'actualité</div></div>
+  <div class="actions"><button id="themeBtn" type="button">☾ Mode sombre</button><button id="favoritesBtn" type="button">☆ Mes favoris</button><button class="primary" id="refreshBtn" type="button">↻ Actualiser</button></div>
+ </div>
+</header>
+<main>
+ <section class="toolbar" aria-label="Filtres">
+  <input id="search" type="search" placeholder="Rechercher dans les titres et résumés…" aria-label="Rechercher">
+  <select id="country"><option value="all">Tous les pays</option><option value="Belgique">Belgique</option><option value="France">France</option></select>
+  <select id="source"><option value="all">Tous les médias</option></select>
+  <select id="topic"><option value="all">Tous les thèmes</option><option>Politique</option><option>Économie</option><option>International</option><option>Société</option><option>Sport</option><option>Technologie</option><option>Autre</option></select>
+  <button id="resetBtn" type="button">Effacer</button>
+ </section>
+ <div class="status"><span id="status">Chargement des actualités…</span><span id="updated"></span></div>
+ <section class="columns">
+  <section class="country"><div class="country-head"><h2><span class="flag">🇧🇪</span> BELGIQUE</h2><span class="count" id="beCount">0 article</span></div><div class="feed" id="beFeed"><div class="empty">Chargement…</div></div></section>
+  <section class="country"><div class="country-head"><h2><span class="flag">🇫🇷</span> FRANCE</h2><span class="count" id="frCount">0 article</span></div><div class="feed" id="frFeed"><div class="empty">Chargement…</div></div></section>
+ </section>
+</main>
+<footer>Les titres et extraits restent la propriété de leurs éditeurs. Les liens ouvrent les articles sur les sites d'origine. Les flux disponibles peuvent évoluer selon les médias. Les favoris sont enregistrés dans ce navigateur.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const feeds=[
+ {name:"RTBF",country:"Belgique",url:"https://rss.rtbf.be/article/rss/highlight_rtbf_info.xml?source=internal"},
+ {name:"RTL Info",country:"Belgique",url:"https://feeds.feedburner.com/rtlinfo/belgique"},
+ {name:"Le Soir",country:"Belgique",url:"https://www.lesoir.be/rss2/9/cible_principale"},
+ {name:"La Libre",country:"Belgique",url:"https://www.lalibre.be/arc/outboundfeeds/rss/section/belgique/?outputType=xml"},
+ {name:"DH",country:"Belgique",url:"https://www.dhnet.be/arc/outboundfeeds/rss/section/actu/?outputType=xml"},
+ {name:"L'Echo",country:"Belgique",url:"https://www.lecho.be/rss/top_stories.xml"},
+ {name:"Franceinfo",country:"France",url:"https://www.francetvinfo.fr/titres.rss"},
+ {name:"Le Monde",country:"France",url:"https://www.lemonde.fr/rss/une.xml"},
+ {name:"Le Figaro",country:"France",url:"https://www.lefigaro.fr/rss"},
+ {name:"BFMTV",country:"France",url:"https://www.bfmtv.com/rss/news-24-7/"},
+ {name:"Libération",country:"France",url:"https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml"},
+ {name:"20 Minutes",country:"France",url:"https://www.20minutes.fr/feeds/rss-une.xml"}
+];
+let articles=[], favorites=new Set(JSON.parse(localStorage.getItem("kiosque-favs")||"[]")), onlyFavorites=false;
+const clean=s=>(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\s+/g," ").trim();
+function topicOf(s){let t=s.toLowerCase();if(/gouvernement|président|ministre|élection|parlement|politique|parti|député|sénat/.test(t))return"Politique";if(/économie|emploi|entreprise|bourse|budget|inflation|prix|banque|énergie/.test(t))return"Économie";if(/monde|international|ukraine|guerre|états-unis|europe|chine|israël|iran/.test(t))return"International";if(/football|sport|tennis|cyclisme|olympique|match|coupe/.test(t))return"Sport";if(/ia |intelligence artificielle|technologie|numérique|internet|cyber|science/.test(t))return"Technologie";if(/société|santé|école|justice|police|accident|météo|culture/.test(t))return"Société";return"Autre"}
+function norm(s){return clean(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim()}
+function similar(a,b){let A=new Set(norm(a).split(" ").filter(x=>x.length>3)),B=new Set(norm(b).split(" ").filter(x=>x.length>3));if(!A.size||!B.size)return false;let inter=[...A].filter(x=>B.has(x)).length;return inter/Math.min(A.size,B.size)>.72}
+function dedupe(list){let out=[];for(const a of list.sort((x,y)=>y.date-x.date)){if(!out.some(b=>similar(a.title,b.title)))out.push(a)}return out}
+function timeAgo(d){let m=Math.max(0,Math.floor((Date.now()-d)/60000));if(m<60)return `il y a ${m} min`;let h=Math.floor(m/60);if(h<24)return `il y a ${h} h`;return `il y a ${Math.floor(h/24)} j`}
+async function load(){const btn=$("#refreshBtn");btn.disabled=true;$("#status").textContent="Récupération des flux RSS…";let all=[],errors=[];
+ try{const r=await fetch("/.netlify/functions/feeds",{cache:"no-store"});if(!r.ok)throw Error("Le service RSS est indisponible.");const data=await r.json();for(const f of data.feeds||[]){if(f.error){errors.push(f.name);continue}for(const item of f.items||[]){if(!item.title||!item.link)continue;let title=clean(item.title);all.push({id:item.link,title,link:item.link,summary:clean(item.description).slice(0,260),date:new Date(item.pubDate||Date.now()).getTime(),source:f.name,country:f.country,topic:topicOf(title+" "+item.description)})}}}catch(e){$("#status").innerHTML='<span class="error">'+e.message+' Vérifie le déploiement Netlify.</span>';btn.disabled=false;return}
+ articles=dedupe(all);fillSources();render();$("#status").textContent=`${articles.length} articles chargés · ${errors.length?errors.length+" flux en erreur":"tous les flux ont répondu"}`;$("#updated").textContent="Mis à jour à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});btn.disabled=false;
+}
+function fillSources(){let old=$("#source").value;$("#source").innerHTML='<option value="all">Tous les médias</option>'+feeds.map(f=>`<option>${f.name}</option>`).join("");$("#source").value=old}
+function render(){let q=norm($("#search").value),c=$("#country").value,s=$("#source").value,t=$("#topic").value;
+ let list=articles.filter(a=>(c==="all"||a.country===c)&&(s==="all"||a.source===s)&&(t==="all"||a.topic===t)&&(!onlyFavorites||favorites.has(a.id))&&(!q||norm(a.title+" "+a.summary+" "+a.source).includes(q)));
+ for(const [country,el,count] of [["Belgique","#beFeed","#beCount"],["France","#frFeed","#frCount"]]){let rows=list.filter(a=>a.country===country);$(count).textContent=rows.length+" article"+(rows.length>1?"s":"");$(el).innerHTML=rows.length?rows.slice(0,100).map(card).join(""):'<div class="empty">Aucun article ne correspond à ces filtres.</div>'}
+}
+function card(a){let saved=favorites.has(a.id);return `<article class="article"><div class="meta"><span class="source">${a.source}</span><span>·</span><span>${timeAgo(a.date)}</span><span class="topic">${a.topic}</span></div><h3><a href="${a.link}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.title)}</a></h3>${a.summary?`<p class="summary">${escapeHtml(a.summary)}</p>`:""}<div class="article-foot"><a href="${a.link}" target="_blank" rel="noopener noreferrer">Lire l'article ↗</a><button class="star ${saved?"active":""}" data-id="${encodeURIComponent(a.id)}" aria-label="Ajouter aux favoris">${saved?"★":"☆"}</button></div></article>`}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.addEventListener("click",e=>{let b=e.target.closest(".star");if(!b)return;let id=decodeURIComponent(b.dataset.id);favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("kiosque-favs",JSON.stringify([...favorites]));render()});
+["search","country","source","topic"].forEach(id=>$("#"+id).addEventListener(id==="search"?"input":"change",render));
+$("#resetBtn").onclick=()=>{$("#search").value="";$("#country").value="all";$("#source").value="all";$("#topic").value="all";onlyFavorites=false;$("#favoritesBtn").textContent="☆ Mes favoris";render()};
+$("#favoritesBtn").onclick=()=>{onlyFavorites=!onlyFavorites;$("#favoritesBtn").textContent=onlyFavorites?"★ Tous les articles":"☆ Mes favoris";render()};
+$("#refreshBtn").onclick=load;
+$("#themeBtn").onclick=()=>{let dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("kiosque-theme",dark?"dark":"light");$("#themeBtn").textContent=dark?"☀ Mode clair":"☾ Mode sombre"};
+if(localStorage.getItem("kiosque-theme")==="dark"){document.documentElement.dataset.theme="dark";$("#themeBtn").textContent="☀ Mode clair"}
+load();setInterval(load,10*60*1000);
+</script>
+</body></html>
